@@ -9,5 +9,6 @@ export interface User {
   gender: Gender;
   birth_date: string | null;
   follower_visibility: VisibilityLevel;
+  telegram_connected: boolean;
   created_at: string;
 }

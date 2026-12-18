@@ -32,6 +32,7 @@ urlpatterns = [
     path('api/', include('apps.social.urls')),
     path('api/', include('apps.zikr.urls')),
     path('api/', include('apps.habits.urls')),
+    path('api/', include('apps.notifications.urls')),
 ]
 
 if settings.DEBUG:

@@ -20,6 +20,15 @@ services:
     volumes:
       - ./backend:/app
 
+  celery-beat:
+    build:
+      args:
+        REQUIREMENTS_FILE: requirements/dev.txt
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    volumes:
+      - ./backend:/app
+
   frontend:
     image: node:22-alpine
     working_dir: /app

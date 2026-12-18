@@ -24,6 +24,14 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.prod
     restart: unless-stopped
 
+  celery-beat:
+    build:
+      args:
+        REQUIREMENTS_FILE: requirements/prod.txt
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+    restart: unless-stopped
+
   frontend:
     restart: unless-stopped
 

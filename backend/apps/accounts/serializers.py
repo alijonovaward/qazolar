@@ -41,6 +41,10 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    # Never expose the raw chat_id — the frontend only needs to know
+    # whether a bot chat is linked, not what it is.
+    telegram_connected = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = [
@@ -51,9 +55,13 @@ class UserSerializer(serializers.ModelSerializer):
             "gender",
             "birth_date",
             "follower_visibility",
+            "telegram_connected",
             "created_at",
         ]
         read_only_fields = ["id", "email", "created_at"]
+
+    def get_telegram_connected(self, obj: User) -> bool:
+        return obj.telegram_chat_id is not None
 
     def validate_username(self, value):
         if value in (None, ""):

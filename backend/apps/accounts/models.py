@@ -66,6 +66,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     follower_visibility = models.CharField(
         max_length=20, choices=VisibilityLevel.choices, default=VisibilityLevel.PERCENT_ONLY
     )
+    # Set once by apps.notifications' webhook, the moment the user finishes
+    # the /start <token> handshake — null means "never linked a bot chat",
+    # not "linked but notifications paused" (there's no pause yet).
+    telegram_chat_id = models.BigIntegerField(null=True, blank=True, unique=True)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

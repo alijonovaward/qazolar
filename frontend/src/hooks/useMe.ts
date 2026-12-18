@@ -13,6 +13,12 @@ export function useMe() {
   });
 }
 
+export function useTelegramLink() {
+  return useMutation({
+    mutationFn: () => apiClient.post<{ link: string }>("/telegram/link-token/"),
+  });
+}
+
 export function useUpdateMe() {
   const queryClient = useQueryClient();
 

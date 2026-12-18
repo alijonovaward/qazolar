@@ -3,6 +3,7 @@
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { NicknameCard } from "@/components/profile/NicknameCard";
 import { PersonalInfoCard } from "@/components/profile/PersonalInfoCard";
+import { TelegramCard } from "@/components/profile/TelegramCard";
 import { UsernameCard } from "@/components/profile/UsernameCard";
 import { VisibilitySelector } from "@/components/profile/VisibilitySelector";
 import { useMe } from "@/hooks/useMe";
@@ -33,6 +34,7 @@ export default function ProfilePage() {
           <UsernameCard username={me.username} />
           <PersonalInfoCard gender={me.gender} birthDate={me.birth_date} />
           <VisibilitySelector value={me.follower_visibility} />
+          <TelegramCard connected={me.telegram_connected} />
 
           <LogoutButton />
         </>

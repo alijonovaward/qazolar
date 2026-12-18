@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -24,6 +25,7 @@ INSTALLED_APPS = [
     "apps.social",
     "apps.zikr",
     "apps.habits",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -110,6 +112,28 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
+# Fixed schedule, not per-user configurable yet (small, known user base) —
+# on the hour: today's qazo count per prayer; on the half hour: habits
+# still short of their daily target. 04:00/04:30 through 22:00/22:30.
+CELERY_BEAT_SCHEDULE = {
+    "send-qazo-reminders": {
+        "task": "apps.notifications.tasks.send_qazo_reminders",
+        "schedule": crontab(hour="4-22", minute=0),
+    },
+    "send-habit-reminders": {
+        "task": "apps.notifications.tasks.send_habit_reminders",
+        "schedule": crontab(hour="4-22", minute=30),
+    },
+}
+
+# --- Telegram bot (apps.notifications) ---
+TELEGRAM_BOT_TOKEN = config("TELEGRAM_BOT_TOKEN", default="")
+TELEGRAM_BOT_USERNAME = config("TELEGRAM_BOT_USERNAME", default="")
+# Compared against Telegram's X-Telegram-Bot-Api-Secret-Token header (set
+# once via the bot's setWebhook secret_token param) — proves a webhook
+# request actually came from Telegram, since the URL itself has no secret
+# in it.
+TELEGRAM_WEBHOOK_SECRET = config("TELEGRAM_WEBHOOK_SECRET", default="")
 
 # --- Email (OTP delivery) ---
 EMAIL_BACKEND = config(
