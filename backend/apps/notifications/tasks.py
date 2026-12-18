@@ -22,4 +22,4 @@ def send_habit_reminders() -> None:
     for user in _linked_users():
         message = build_habits_message(user)
         if message is not None:
-            send_message(user.telegram_chat_id, message)
+            send_message(user.telegram_chat_id, message, parse_mode="Markdown")
