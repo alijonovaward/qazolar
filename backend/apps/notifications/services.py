@@ -24,17 +24,25 @@ def build_qazo_message(user) -> str:
 def build_habits_message(user) -> str | None:
     """Personal habits with a daily_target, still short of it today — None
     when there's nothing left to nudge about (no such habit, or all of them
-    already hit today), so the caller can skip sending entirely."""
+    already hit today), so the caller can skip sending entirely. Numbered,
+    one blank line apart, each showing progress both as a fraction (today/
+    target) and a percent — a bare "qoldi" count didn't say how far along
+    the habit already was, only what's left."""
     today = timezone.localdate()
     pending = []
     habits = Habit.objects.filter(user=user, is_active=True, daily_target__isnull=False)
     for habit in habits:
         log = habit.logs.filter(date=today).first()
         today_amount = log.amount if log else 0
-        remaining = habit.daily_target - today_amount
-        if remaining > 0:
-            pending.append(f"{habit.name}: {remaining} {habit.unit} qoldi")
+        if today_amount < habit.daily_target:
+            pending.append((habit, today_amount))
 
     if not pending:
         return None
-    return "📝 Bugungi bajarilmagan vazifalar:\n" + "\n".join(pending)
+
+    lines = [
+        f"{index}. {habit.name} — {today_amount}/{habit.daily_target} {habit.unit} "
+        f"({round(today_amount / habit.daily_target * 100)}%)"
+        for index, (habit, today_amount) in enumerate(pending, start=1)
+    ]
+    return "📝 Bugungi bajarilmagan vazifalar:\n\n" + "\n\n".join(lines)
