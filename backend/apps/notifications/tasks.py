@@ -14,7 +14,7 @@ def _linked_users():
 @shared_task
 def send_qazo_reminders() -> None:
     for user in _linked_users():
-        send_message(user.telegram_chat_id, build_qazo_message(user))
+        send_message(user.telegram_chat_id, build_qazo_message(user), parse_mode="Markdown")
 
 
 @shared_task
