@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -9,6 +9,7 @@ import { TopContributors } from "@/components/shared/TopContributors";
 import { formatCount, formatDate } from "@/components/zikr/utils";
 import { ApiError } from "@/lib/api-client";
 import {
+  useArchiveSharedHabit,
   useSendSharedHabitInvite,
   useSharedHabits,
   useSyncSharedHabit,
@@ -83,10 +84,12 @@ function InviteSection({ habitId }: { habitId: number }) {
 export default function SharedHabitDetailPage() {
   const params = useParams<{ id: string }>();
   const habitId = Number(params.id);
+  const router = useRouter();
 
   const { data: habits, isLoading } = useSharedHabits();
   const habit = habits?.find((h) => h.id === habitId);
   const sync = useSyncSharedHabit();
+  const archive = useArchiveSharedHabit();
   const [amount, setAmount] = useState("");
 
   function handleAdd(event: FormEvent) {
@@ -119,6 +122,18 @@ export default function SharedHabitDetailPage() {
       <div className="flex items-center gap-3">
         <BackButton href="/habits" label="Vazifalarga qaytish" />
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{habit.name}</h1>
+        {/* Creator-only — the habit is shared, so only the one who made it
+            can archive it out of every member's list. */}
+        {habit.is_creator && (
+          <button
+            type="button"
+            onClick={() => archive.mutate(habitId, { onSuccess: () => router.push("/habits") })}
+            disabled={archive.isPending}
+            className="shrink-0 rounded-full border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 disabled:opacity-50 dark:border-red-800 dark:text-red-400"
+          >
+            Arxivlash
+          </button>
+        )}
       </div>
 
       <div className="flex flex-col gap-2 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">

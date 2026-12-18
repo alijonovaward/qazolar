@@ -24,6 +24,11 @@ urlpatterns = [
         name="shared-habit-sync",
     ),
     path(
+        "shared-habits/<int:pk>/archive/",
+        views.SharedHabitArchiveView.as_view(),
+        name="shared-habit-archive",
+    ),
+    path(
         "shared-habits/join/<str:token>/",
         views.SharedHabitJoinView.as_view(),
         name="shared-habit-join",

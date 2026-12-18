@@ -190,6 +190,19 @@ class SharedHabitSyncView(APIView):
         return Response(SharedHabitSerializer(shared_habit, context={"request": request}).data)
 
 
+class SharedHabitArchiveView(APIView):
+    """Creator-only — a shared habit is visible to every member, so only
+    the one who created it can archive it out of everyone's list (same
+    is_active soft-hide as apps.habits.Habit's own archive, just reached
+    through a dedicated action instead of a generic PATCH)."""
+
+    def post(self, request, pk):
+        shared_habit = get_object_or_404(SharedHabit, pk=pk, creator=request.user, is_active=True)
+        shared_habit.is_active = False
+        shared_habit.save(update_fields=["is_active", "updated_at"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class SharedHabitJoinView(APIView):
     """The link-based join — anyone with the token (and an account) is
     added directly, no accept step, since opening the link and being logged

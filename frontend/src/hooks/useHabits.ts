@@ -114,6 +114,15 @@ export function useSyncSharedHabit() {
   });
 }
 
+export function useArchiveSharedHabit() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => apiClient.post(`/shared-habits/${id}/archive/`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["shared-habits"] }),
+  });
+}
+
 export function useJoinSharedHabit() {
   const queryClient = useQueryClient();
 
