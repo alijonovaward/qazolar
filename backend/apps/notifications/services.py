@@ -4,17 +4,34 @@ from apps.habits.models import Habit
 from apps.prayers.models import DailyLog, PrayerType
 
 
+# A free-text habit name can be arbitrarily long. Left untruncated, one
+# such row forces every row's column_width this wide, which then wraps on
+# a phone screen and breaks the whole table's alignment, not just its own
+# line — so every row is capped to this width before the columns are sized.
+_MAX_LINE_WIDTH = 32
+
+
 def _dot_leader_lines(rows: list[tuple[str, str]]) -> list[str]:
     """Pads each (left, right) pair with dashes so every right side lands
     on the same column, like a table of contents. Only renders aligned in
     a fixed-width font — wrap the result in a ``` code block and send with
     parse_mode="Markdown" for Telegram to render it as one."""
+    capped_rows = []
+    for left, right in rows:
+        # 1 space + at least 1 dash + 1 space between left and right.
+        max_left_len = _MAX_LINE_WIDTH - len(right) - 3
+        if len(left) > max_left_len:
+            left = left[: max(max_left_len - 1, 1)] + "…"
+        capped_rows.append((left, right))
+
     # +3 for a little breathing room past the longest line; the max(..., 1)
     # guards that longest line itself, which would otherwise get 0 dashes.
-    column_width = max(len(left) + len(right) for left, right in rows) + 3
+    column_width = min(
+        max(len(left) + len(right) for left, right in capped_rows) + 3, _MAX_LINE_WIDTH
+    )
     return [
         f"{left} {'-' * max(column_width - len(left) - len(right) - 2, 1)} {right}"
-        for left, right in rows
+        for left, right in capped_rows
     ]
 
 
