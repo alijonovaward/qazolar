@@ -113,16 +113,13 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 # Fixed schedule, not per-user configurable yet (small, known user base) —
-# on the hour: today's qazo count per prayer; on the half hour: habits
-# still short of their daily target. 04:00/04:30 through 22:00/22:30.
+# habits still short of their daily target, hourly, 06:00 through 22:00.
+# The qazo-count reminder (apps.notifications.tasks.send_qazo_reminders)
+# is paused for now — its task is still there, just not scheduled.
 CELERY_BEAT_SCHEDULE = {
-    "send-qazo-reminders": {
-        "task": "apps.notifications.tasks.send_qazo_reminders",
-        "schedule": crontab(hour="4-22", minute=0),
-    },
     "send-habit-reminders": {
         "task": "apps.notifications.tasks.send_habit_reminders",
-        "schedule": crontab(hour="4-22", minute=30),
+        "schedule": crontab(hour="6-22", minute=0),
     },
 }
 
